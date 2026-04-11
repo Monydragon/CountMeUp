@@ -205,48 +205,104 @@ $assets = @(
         Url = 'https://upload.wikimedia.org/wikipedia/commons/8/84/2005-Penny-Uncirculated-Obverse.png'
         Kind = 'Coin'
         RawFile = 'penny.png'
-        Width = 640
-        Height = 640
+        Width = 1024
+        Height = 1024
     },
     @{
         Name = 'nickel'
         Url = 'https://upload.wikimedia.org/wikipedia/commons/7/72/Jefferson-Nickel-Unc-Obv.jpg'
         Kind = 'Coin'
         RawFile = 'nickel.jpg'
-        Width = 640
-        Height = 640
+        Width = 1024
+        Height = 1024
     },
     @{
         Name = 'dime'
         Url = 'https://upload.wikimedia.org/wikipedia/commons/3/3c/Dime_Obverse_13.png'
         Kind = 'Coin'
         RawFile = 'dime.png'
-        Width = 640
-        Height = 640
+        Width = 1024
+        Height = 1024
     },
     @{
         Name = 'quarter'
         Url = 'https://upload.wikimedia.org/wikipedia/commons/a/a3/United_States_quarter%2C_obverse%2C_2004.png'
         Kind = 'Coin'
         RawFile = 'quarter.png'
-        Width = 640
-        Height = 640
+        Width = 1024
+        Height = 1024
+    },
+    @{
+        Name = 'half-dollar'
+        Url = 'https://www.usmint.gov/learn/coins-and-medals/circulating-coins/half-dollar/_jcr_content/root/container_1426747781/imagegallerypdp/image.coreimg.jpeg/1765643623510/2025-kennedy-half-dollar-uncirculated-obverse-philadelphia.jpeg'
+        Kind = 'Coin'
+        RawFile = 'half-dollar.jpg'
+        Width = 1024
+        Height = 1024
+    },
+    @{
+        Name = 'dollar-coin'
+        Url = 'https://www.usmint.gov/learn/coins-and-medals/circulating-coins/sacagawea-golden-dollar/_jcr_content/root/container_1426747781/imagegallerypdp/image.coreimg.jpeg/1758295262905/2000-sacagawea-golden-dollar-obverse-2.jpeg'
+        Kind = 'Coin'
+        RawFile = 'dollar-coin.jpg'
+        Width = 1024
+        Height = 1024
     },
     @{
         Name = 'one-dollar'
         Url = 'https://www.uscurrency.gov/sites/default/files/denominations/1_1963-present-front-1_0.jpg'
         Kind = 'Bill'
         RawFile = 'one-dollar.jpg'
-        Width = 960
-        Height = 480
+        Width = 1600
+        Height = 800
+    },
+    @{
+        Name = 'two-dollar'
+        Url = 'https://www.uscurrency.gov/sites/default/files/denominations/2_1976-present-front%20%281%29.jpg'
+        Kind = 'Bill'
+        RawFile = 'two-dollar.jpg'
+        Width = 1600
+        Height = 800
     },
     @{
         Name = 'five-dollar'
         Url = 'https://www.uscurrency.gov/sites/default/files/denominations/%245-FRN-2021-face.png'
         Kind = 'Bill'
         RawFile = 'five-dollar.png'
-        Width = 960
-        Height = 480
+        Width = 1600
+        Height = 800
+    },
+    @{
+        Name = 'ten-dollar'
+        Url = 'https://www.uscurrency.gov/sites/default/files/denominations/10_2006-present-front-v2.1-jpg.jpg'
+        Kind = 'Bill'
+        RawFile = 'ten-dollar.jpg'
+        Width = 1600
+        Height = 800
+    },
+    @{
+        Name = 'twenty-dollar'
+        Url = 'https://www.uscurrency.gov/sites/default/files/denominations/20_2003-present-front.jpg'
+        Kind = 'Bill'
+        RawFile = 'twenty-dollar.jpg'
+        Width = 1600
+        Height = 800
+    },
+    @{
+        Name = 'fifty-dollar'
+        Url = 'https://www.uscurrency.gov/sites/default/files/denominations/50-front-2004-present.jpg'
+        Kind = 'Bill'
+        RawFile = 'fifty-dollar.jpg'
+        Width = 1600
+        Height = 800
+    },
+    @{
+        Name = 'hundred-dollar'
+        Url = 'https://www.uscurrency.gov/sites/default/files/denominations/100-front-2013-present.jpg'
+        Kind = 'Bill'
+        RawFile = 'hundred-dollar.jpg'
+        Width = 1600
+        Height = 800
     }
 )
 
@@ -264,14 +320,62 @@ function Invoke-DownloadWithRetry
     while ($true)
     {
         $attempts++
-        & curl.exe -L `
-            -A "Mozilla/5.0" `
-            -H "Referer: https://www.usmint.gov/news/image-library/circulating" `
-            --fail `
-            --silent `
-            --show-error `
-            -o $OutputPath `
-            $Url
+        $pythonScript = @"
+from pathlib import Path
+import sys
+try:
+    import curl_cffi.requests as requests
+except Exception:
+    sys.exit(9)
+try:
+    from PIL import Image
+except Exception:
+    Image = None
+
+url = sys.argv[1]
+output_path = Path(sys.argv[2])
+response = requests.get(
+    url,
+    impersonate='chrome124',
+    timeout=60,
+    headers={'Referer': 'https://www.uscurrency.gov/'}
+)
+if not response.ok:
+    sys.exit(response.status_code if response.status_code else 1)
+content_type = (response.headers.get('content-type') or '').lower()
+if 'image/webp' in content_type:
+    if Image is None:
+        sys.exit(8)
+    from io import BytesIO
+    image = Image.open(BytesIO(response.content))
+    image.save(output_path)
+else:
+    output_path.write_bytes(response.content)
+"@
+
+        $pythonFile = Join-Path $env:TEMP 'countmeup-download.py'
+        Set-Content -Path $pythonFile -Value $pythonScript
+        & python $pythonFile $Url $OutputPath
+        if ($LASTEXITCODE -eq 9)
+        {
+            & python -m pip install curl_cffi
+            if ($LASTEXITCODE -ne 0)
+            {
+                throw "Failed to install curl_cffi for asset download."
+            }
+
+            & python $pythonFile $Url $OutputPath
+        }
+        if ($LASTEXITCODE -eq 8)
+        {
+            & python -m pip install pillow
+            if ($LASTEXITCODE -ne 0)
+            {
+                throw "Failed to install pillow for asset conversion."
+            }
+
+            & python $pythonFile $Url $OutputPath
+        }
 
         if ($LASTEXITCODE -eq 0)
         {

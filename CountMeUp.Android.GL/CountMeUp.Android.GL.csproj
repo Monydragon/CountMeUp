@@ -9,7 +9,7 @@
     <DefineConstants>$(DefineConstants);ANDROID</DefineConstants>
     <KniPlatform>Android</KniPlatform>
     <ApplicationId>com.countmeup.game</ApplicationId>
-    <ApplicationVersion>100</ApplicationVersion>
+    <ApplicationVersion>601</ApplicationVersion>
     <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
     <SupportedOSPlatformVersion>21.0</SupportedOSPlatformVersion>
   </PropertyGroup>

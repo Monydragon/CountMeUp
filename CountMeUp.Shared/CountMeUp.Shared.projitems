@@ -18,6 +18,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)CountMeUpGame.Drawing.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CountMeUpGame.Gameplay.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CountMeUpGame.Layout.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CountMeUpGame.Persistence.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CountMeUpGame.State.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CountMeUpGame.Theme.cs" />
   </ItemGroup>

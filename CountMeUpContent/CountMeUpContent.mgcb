@@ -31,12 +31,52 @@
 /processor:TextureProcessor
 /build:Textures/Currency/quarter.png
 
+#begin Textures/Currency/half-dollar.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Textures/Currency/half-dollar.png
+
+#begin Textures/Currency/dollar-coin.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Textures/Currency/dollar-coin.png
+
 #begin Textures/Currency/one-dollar.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /build:Textures/Currency/one-dollar.png
 
+#begin Textures/Currency/two-dollar.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Textures/Currency/two-dollar.png
+
 #begin Textures/Currency/five-dollar.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /build:Textures/Currency/five-dollar.png
+
+#begin Textures/Currency/ten-dollar.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Textures/Currency/ten-dollar.png
+
+#begin Textures/Currency/twenty-dollar.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Textures/Currency/twenty-dollar.png
+
+#begin Textures/Currency/fifty-dollar.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Textures/Currency/fifty-dollar.png
+
+#begin Textures/Currency/hundred-dollar.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Textures/Currency/hundred-dollar.png
+
+#begin Textures/Brand/countmeup-logo.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Textures/Brand/countmeup-logo.png

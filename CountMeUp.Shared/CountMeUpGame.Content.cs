@@ -16,7 +16,19 @@ public partial class CountMeUpGame
 
         foreach (var definition in PieceDefinitions)
         {
-            _moneyTextures[definition.Kind] = Content.Load<Texture2D>($"Textures/Currency/{definition.AssetName}");
+            _moneyTextures[definition.Kind] = LoadMoneyTexture(definition);
+        }
+
+        _logoTexture?.Dispose();
+        _logoTexture = null;
+
+        try
+        {
+            _logoTexture = Content.Load<Texture2D>("Textures/Brand/countmeup-logo");
+        }
+        catch
+        {
+            _logoTexture = null;
         }
     }
 
@@ -25,5 +37,17 @@ public partial class CountMeUpGame
         return _moneyTextures.TryGetValue(kind, out var texture)
             ? texture
             : _pixel;
+    }
+
+    private Texture2D LoadMoneyTexture(MoneyPieceDefinition definition)
+    {
+        try
+        {
+            return Content.Load<Texture2D>($"Textures/Currency/{definition.AssetName}");
+        }
+        catch
+        {
+            return GeneratedArt.CreateFallbackMoneyTexture(GraphicsDevice, definition);
+        }
     }
 }

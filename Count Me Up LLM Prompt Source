@@ -9,3 +9,53 @@ I am going to provide provide context as needed. The sister game "Shape Me Up" S
 I want the project to more closely align with the image and naming and structure and such and make sure the .gitignore is updated as needed
 
 [prompt 3]
+I want to make the game not use bloom and instead I want you to locate real currency images and use those but as sprites, let's do that and do a pass on the UI go through and take screenshots to use for reference for what changes should be made, test both portrait and landscape type of display and desktop and mobile use the attached file as reference for the project this one is based on.
+
+[prompt 4]
+easier to see on mobile, images need to be crisp and clean display without loss of quality.
+Add Auto save, and the ability to start new game, continue, so players won't lose their progress
+
+[prompt 5]
+Unable to just select the mode it should not automatically go it should then allow new game or continue with what was selected with a click
+
+[prompt 6]
+I should be able click the cards and it should not start it should have new game or continue unlocked and the cursor dot not set only when click or enter or tap
+
+[prompt 7]
+wire up the app icon and logo. attached
+
+[prompt 8]
+I want to add the version 0.5.0 and show it on the bottom. I want to publish Web, Windows, Android builds and I want them organized and zipped releases for each deployment type. Web, Win,Linux,Android
+
+[prompt 9]
+https://monydragon.itch.io/shape-me-up I want to copy the tone and structure.For Count Me Up, let's make this page look very similar for this app can you give me the details and content I need to publish this on itch.io 
+
+[prompt 10]
+I hit a loop of the same level repeated, this game should have endless nearly levels up to long (number type) amounts. also lets focus on mobile. portrait mode is all messed up take a look and see how to fix that. let's also add font size adjustable and be able to make the game WAY more and WAY less in your face I want the logo to not be used just text like earlier versions. let's improve readability and maximize screen space
+
+[prompt 11]
+I am unable to change the text, and visuals in the settings I can change it to huge but unable to change it back, also I want to be able to be able to easily adjust these values. let's do a pass by looking at mobile portrait and specifically avoiding overlap and problems with placement. Let's do a good UI and UX check and then do a publish release version 0.5.1
+
+[prompt 12]
+make the text larger for the coins and amounts and make the display good UX and UI
+
+[prompt 13]
+add ability to turn off hints make it an option and quick toggle, keep the hint button for manual hints. 
+
+[prompt 14]
+for the mode penny steps I want to show each coin and have it be random and progressively more coins and types of coins the further you progress. every new level should show more than a coin X it should show pennies, nickles, quarters, dimes, half dollars, dollar coins, bills it should adjust so that each new level is procedural
+
+[prompt 15]
+Add another game mode where instead of adding up the money, you give change/subtract from like the player is given 20 dollars and needs to give change pick each change amount to give back, make this mode separate and structured with the same types of modes, so let's have it so that the max per type of X max of 10 and make sure each new level is different not the same coins type. each mode should have adding or subtracting sub modes. for example I need variety of types of currency. let's do a pass to make sure the game feels easier and more natural no more high X values and make sure to give each mode its own handling. make sure all bills up to 100 and max of 10 x but give a variety of tender and make the game even more clean take screenshots for dark mode and light mode and each display
+
+[prompt 16]
+make all currency show and make it bigger and cleaner display on mode select let's make it feel good
+
+[prompt 17]
+the images for the coins and bills are not clean it looks like its not getting the full resolution of the types clean this page up
+
+[prompt 18]
+make sure all bills and currency has images available and make sure to use them, on the mode selections it should explain the type and there is no new game, or continue buttons available after mode selection
+
+[prompt 19]
+Add missing art for bills and coins they are using placeholders let's make sure all real bill and coin images are being used

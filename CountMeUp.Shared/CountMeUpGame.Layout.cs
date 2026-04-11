@@ -9,7 +9,8 @@ public partial class CountMeUpGame
     private void LayoutBoard()
     {
         var viewport = GraphicsDevice.Viewport.Bounds;
-        var outerMargin = Math.Clamp(Math.Min(viewport.Width, viewport.Height) / 28, 10, 28);
+        var isRawPortrait = viewport.Height > viewport.Width;
+        var outerMargin = Math.Clamp(Math.Min(viewport.Width, viewport.Height) / (isRawPortrait ? 34 : 28), isRawPortrait ? 6 : 10, isRawPortrait ? 18 : 28);
         var safeBounds = new Rectangle(
             viewport.X + _safeAreaInsets.Left + outerMargin,
             viewport.Y + _safeAreaInsets.Top + outerMargin,
@@ -20,9 +21,9 @@ public partial class CountMeUpGame
         var isCompact = safeBounds.Width < 940 || safeBounds.Height < 700;
         var isNarrowPhone = safeBounds.Width < 480;
         var isShortLandscape = !isPortrait && safeBounds.Height < 520;
-        var headerHeight = Math.Clamp((int)(safeBounds.Height * (isShortLandscape ? 0.12f : isCompact ? 0.16f : 0.18f)), isShortLandscape ? 68 : 88, isShortLandscape ? 108 : 158);
-        var footerHeight = Math.Clamp((int)(safeBounds.Height * (isShortLandscape ? 0.18f : isCompact ? 0.24f : 0.21f)), isShortLandscape ? 88 : 124, isShortLandscape ? 136 : 196);
-        var sectionGap = isNarrowPhone ? 10 : isShortLandscape ? 8 : 14;
+        var headerHeight = Math.Clamp((int)(safeBounds.Height * (isPortrait ? 0.10f : isShortLandscape ? 0.12f : isCompact ? 0.15f : 0.17f)), isPortrait ? 58 : isShortLandscape ? 68 : 88, isPortrait ? 94 : isShortLandscape ? 108 : 148);
+        var footerHeight = Math.Clamp((int)(safeBounds.Height * (isPortrait ? 0.14f : isShortLandscape ? 0.17f : isCompact ? 0.22f : 0.20f)), isPortrait ? 74 : isShortLandscape ? 88 : 124, isPortrait ? 122 : isShortLandscape ? 136 : 188);
+        var sectionGap = isNarrowPhone ? 8 : isShortLandscape ? 8 : isPortrait ? 10 : 14;
         var headerBand = new Rectangle(safeBounds.X, safeBounds.Y, safeBounds.Width, headerHeight);
         var footerBounds = new Rectangle(safeBounds.X, safeBounds.Bottom - footerHeight, safeBounds.Width, footerHeight);
         var mainArea = new Rectangle(
@@ -30,19 +31,23 @@ public partial class CountMeUpGame
             headerBand.Bottom + sectionGap,
             safeBounds.Width,
             Math.Max(120, footerBounds.Y - headerBand.Bottom - (sectionGap * 2)));
-        var moneyAreaHeight = Math.Clamp((int)(mainArea.Height * (isShortLandscape ? 0.38f : isCompact ? 0.44f : 0.46f)), isShortLandscape ? 90 : 120, Math.Max(isShortLandscape ? 96 : 140, mainArea.Height - (isShortLandscape ? 80 : 120)));
+        var moneyAreaHeight = Math.Clamp((int)(mainArea.Height * (isPortrait ? 0.42f : isShortLandscape ? 0.38f : isCompact ? 0.44f : 0.46f)), isShortLandscape ? 90 : isPortrait ? 134 : 120, Math.Max(isShortLandscape ? 96 : isPortrait ? 160 : 140, mainArea.Height - (isShortLandscape ? 80 : isPortrait ? 116 : 120)));
         var moneyArea = new Rectangle(mainArea.X, mainArea.Y, mainArea.Width, moneyAreaHeight);
         var choicesArea = new Rectangle(mainArea.X, moneyArea.Bottom + sectionGap, mainArea.Width, Math.Max(100, mainArea.Bottom - moneyArea.Bottom - sectionGap));
-        var chipWidth = Math.Clamp(safeBounds.Width / 5, 116, 220);
-        var chipHeight = isShortLandscape ? 32 : isCompact ? 36 : 44;
+        var chipWidth = Math.Clamp(safeBounds.Width / (isPortrait ? 4 : 5), isPortrait ? 92 : 116, 220);
+        var chipHeight = isPortrait ? 30 : isShortLandscape ? 32 : isCompact ? 36 : 44;
         var leftChip = new Rectangle(safeBounds.X, safeBounds.Y, chipWidth, chipHeight);
-        var settingsSize = isShortLandscape ? 38 : isCompact ? 42 : 48;
+        var settingsSize = isPortrait ? 34 : isShortLandscape ? 38 : isCompact ? 42 : 48;
         var settingsButton = new Rectangle(safeBounds.Right - settingsSize, safeBounds.Y, settingsSize, settingsSize);
-        var actionButtonWidth = isShortLandscape ? 86 : isCompact ? 96 : 118;
-        var actionButtonHeight = isShortLandscape ? 30 : isCompact ? 34 : 40;
+        var actionButtonWidth = isPortrait ? 82 : isShortLandscape ? 84 : isCompact ? 92 : 114;
+        var actionButtonHeight = isPortrait ? 28 : isShortLandscape ? 30 : isCompact ? 34 : 40;
         var hintButton = new Rectangle(footerBounds.Right - actionButtonWidth - 16, footerBounds.Y + 14, actionButtonWidth, actionButtonHeight);
-        var menuButton = new Rectangle(hintButton.X - actionButtonWidth - 10, footerBounds.Y + 14, actionButtonWidth, actionButtonHeight);
-        var menuDetailBounds = new Rectangle(safeBounds.X, mainArea.Bottom - Math.Clamp(mainArea.Height / 3, 120, 180), safeBounds.Width, Math.Clamp(mainArea.Height / 3, 120, 180));
+        var autoHintToggleButton = new Rectangle(hintButton.X - actionButtonWidth - 10, footerBounds.Y + 14, actionButtonWidth, actionButtonHeight);
+        var menuButton = new Rectangle(autoHintToggleButton.X - actionButtonWidth - 10, footerBounds.Y + 14, actionButtonWidth, actionButtonHeight);
+        var menuDetailHeight = isPortrait
+            ? Math.Clamp(mainArea.Height / 4, 132, 180)
+            : Math.Clamp((int)(mainArea.Height * (isCompact ? 0.34f : 0.30f)), 108, 164);
+        var menuDetailBounds = new Rectangle(safeBounds.X, mainArea.Bottom - menuDetailHeight, safeBounds.Width, menuDetailHeight);
         var dialogWidth = Math.Clamp((int)(safeBounds.Width * (isNarrowPhone ? 0.90f : 0.62f)), 260, 580);
         var dialogHeight = Math.Clamp((int)(safeBounds.Height * (isNarrowPhone ? 0.30f : 0.26f)), 164, 250);
         var completionDialogBounds = new Rectangle(
@@ -82,6 +87,7 @@ public partial class CountMeUpGame
             choicesArea,
             footerBounds,
             menuButton,
+            autoHintToggleButton,
             hintButton,
             menuDetailBounds,
             completionDialogBounds,
@@ -92,14 +98,15 @@ public partial class CountMeUpGame
             settingsCloseButton,
             outerMargin,
             sectionGap,
-            isNarrowPhone ? 2 : isCompact ? 3 : 4,
-            isNarrowPhone ? 1 : isCompact ? 2 : 3,
-            isNarrowPhone ? 1 : 2,
+            Math.Max(1, (isNarrowPhone ? 2 : isCompact ? 3 : 4) + _textScaleBias),
+            Math.Max(1, (isNarrowPhone ? 1 : isCompact ? 2 : 3) + _textScaleBias),
+            Math.Max(1, (isNarrowPhone ? 1 : isCompact ? 2 : 3) + _textScaleBias),
             1,
-            isNarrowPhone ? 1 : 2,
+            Math.Max(1, (isNarrowPhone ? 1 : isCompact ? 2 : 3) + _textScaleBias),
             isCompact,
             isPortrait,
-            isNarrowPhone);
+            isNarrowPhone,
+            isShortLandscape);
 
         LayoutPuzzleItems();
     }
@@ -108,12 +115,13 @@ public partial class CountMeUpGame
     {
         if (_targetPieces.Count > 0)
         {
+            var promptOffset = _layout.IsCompact ? 94 : 114;
             var moneyArea = new Rectangle(
                 _layout.MoneyArea.X,
-                _layout.MoneyArea.Y + 42,
+                _layout.MoneyArea.Y + promptOffset,
                 _layout.MoneyArea.Width,
-                Math.Max(80, _layout.MoneyArea.Height - 42));
-            var pieceAspectRatio = !_layout.IsPortrait && _layout.SafeBounds.Height < 500 ? 1.25f : 0.9f;
+                Math.Max(80, _layout.MoneyArea.Height - promptOffset));
+            var pieceAspectRatio = !_layout.IsPortrait && _layout.SafeBounds.Height < 500 ? 1.25f : _layout.IsPortrait ? 1.05f : 0.9f;
             var pieceLayout = CreateGridLayout(_targetPieces.Count, moneyArea, _layout.SectionGap, pieceAspectRatio, _layout.IsPortrait ? 2 : 4);
             for (var i = 0; i < _targetPieces.Count && i < pieceLayout.Bounds.Length; i++)
             {
@@ -128,7 +136,7 @@ public partial class CountMeUpGame
                 _layout.ChoicesArea.Y + 42,
                 _layout.ChoicesArea.Width,
                 Math.Max(80, _layout.ChoicesArea.Height - 42));
-            var choiceAspectRatio = !_layout.IsPortrait && _layout.SafeBounds.Height < 500 ? 1.85f : 1.2f;
+            var choiceAspectRatio = !_layout.IsPortrait && _layout.SafeBounds.Height < 500 ? 1.55f : _layout.IsPortrait ? 1.35f : 1.0f;
             var choiceLayout = CreateGridLayout(_choices.Count, choicesArea, _layout.SectionGap, choiceAspectRatio, _layout.IsPortrait ? 1 : 3);
             for (var i = 0; i < _choices.Count && i < choiceLayout.Bounds.Length; i++)
             {
@@ -144,8 +152,9 @@ public partial class CountMeUpGame
             _layout.HeaderBand.Bottom + _layout.SectionGap,
             _layout.SafeBounds.Width,
             _layout.MenuDetailBounds.Y - _layout.HeaderBand.Bottom - (_layout.SectionGap * 2));
-        var aspectRatio = _layout.IsPortrait ? 1.85f : 0.82f;
-        var layout = CreateGridLayout(GameModes.Length, cardsArea, _layout.SectionGap, aspectRatio, _layout.IsPortrait ? 1 : 3);
+        var portraitColumns = GameModes.Length > 4 ? 2 : 1;
+        var aspectRatio = _layout.IsPortrait ? (portraitColumns == 1 ? 3.0f : 1.6f) : (_layout.IsCompact ? 0.92f : 1.04f);
+        var layout = CreateGridLayout(GameModes.Length, cardsArea, _layout.SectionGap, aspectRatio, _layout.IsPortrait ? portraitColumns : 3);
         return layout.Bounds[Math.Clamp(index, 0, layout.Bounds.Length - 1)];
     }
 
@@ -161,6 +170,47 @@ public partial class CountMeUpGame
         var bounds = _layout.SettingsCloseButton;
         bounds.Inflate(8, 8);
         return bounds;
+    }
+
+    private Rectangle GetMenuContinueButtonBounds()
+    {
+        var width = _layout.IsNarrowPhone ? 112 : 148;
+        var height = _layout.IsCompact ? 34 : 40;
+        var bounds = new Rectangle(
+            _layout.MenuDetailBounds.Right - width - 18,
+            _layout.MenuDetailBounds.Bottom - height - 18,
+            width,
+            height);
+
+        if (_layout.IsPortrait)
+        {
+            bounds = new Rectangle(
+                _layout.MenuDetailBounds.X + 18,
+                _layout.MenuDetailBounds.Bottom - (height * 2) - 26,
+                _layout.MenuDetailBounds.Width - 36,
+                height);
+        }
+
+        return bounds;
+    }
+
+    private Rectangle GetMenuNewGameButtonBounds()
+    {
+        var continueBounds = GetMenuContinueButtonBounds();
+        if (_layout.IsPortrait)
+        {
+            return new Rectangle(
+                continueBounds.X,
+                continueBounds.Bottom + 8,
+                continueBounds.Width,
+                continueBounds.Height);
+        }
+
+        return new Rectangle(
+            continueBounds.X - continueBounds.Width - 10,
+            continueBounds.Y,
+            continueBounds.Width,
+            continueBounds.Height);
     }
 
     private (Rectangle Row, Rectangle Label, Rectangle Value) GetSettingsEntryBounds(int index)
@@ -277,6 +327,20 @@ public partial class CountMeUpGame
         for (var scale = preferredScale; scale >= minimumScale; scale--)
         {
             if (_text.MeasureText(text, scale).X <= maxWidth)
+            {
+                return scale;
+            }
+        }
+
+        return minimumScale;
+    }
+
+    private int FitScaleToBounds(string text, int preferredScale, int minimumScale, Rectangle bounds)
+    {
+        for (var scale = preferredScale; scale >= minimumScale; scale--)
+        {
+            var size = _text.MeasureText(text, scale);
+            if (size.X <= bounds.Width && size.Y <= bounds.Height)
             {
                 return scale;
             }

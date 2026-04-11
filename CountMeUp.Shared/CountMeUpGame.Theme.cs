@@ -10,20 +10,46 @@ public partial class CountMeUpGame
     private const int InitialSessionPuzzleCount = 12;
     private const float ChoiceFeedbackFadeSpeed = 2.9f;
     private static readonly string AppVersion = ResolveAppVersion();
+    private static readonly MoneyPieceKind[] PennyStepsUnlockOrder =
+    [
+        MoneyPieceKind.Penny,
+        MoneyPieceKind.Nickel,
+        MoneyPieceKind.Dime,
+        MoneyPieceKind.Quarter,
+        MoneyPieceKind.HalfDollar,
+        MoneyPieceKind.DollarCoin,
+        MoneyPieceKind.DollarBill,
+        MoneyPieceKind.TwoDollarBill,
+        MoneyPieceKind.FiveDollarBill,
+        MoneyPieceKind.TenDollarBill,
+        MoneyPieceKind.TwentyDollarBill,
+        MoneyPieceKind.FiftyDollarBill,
+        MoneyPieceKind.HundredDollarBill,
+    ];
     private static readonly MoneyPieceKind[] CoinKinds =
     [
         MoneyPieceKind.Penny,
         MoneyPieceKind.Nickel,
         MoneyPieceKind.Dime,
         MoneyPieceKind.Quarter,
+        MoneyPieceKind.HalfDollar,
+        MoneyPieceKind.DollarCoin,
         MoneyPieceKind.DollarBill,
+        MoneyPieceKind.TwoDollarBill,
         MoneyPieceKind.FiveDollarBill,
+        MoneyPieceKind.TenDollarBill,
+        MoneyPieceKind.TwentyDollarBill,
+        MoneyPieceKind.FiftyDollarBill,
+        MoneyPieceKind.HundredDollarBill,
     ];
     private static readonly GameModeDefinition[] GameModes =
     [
-        new(GameModeKind.PennySteps, "PENNY STEPS", "SOFT AND STEADY", "COUNT ONE MONEY TYPE AT A TIME WITH BIG BABY STEPS", "GENTLE", MoneyPieceKind.Nickel, false, 0f, 0f, 5f, 5),
-        new(GameModeKind.CoinCombo, "COIN COMBO", "CLEAR AND BRIGHT", "MIX COINS TOGETHER AND FIND THE MATCHING TOTAL", "BALANCED", MoneyPieceKind.Quarter, false, 0f, 0f, 6.5f, 6),
-        new(GameModeKind.QuickCount, "QUICK COUNT", "FAST AND FOCUSED", "BEAT THE CLOCK AND STACK UP CORRECT TOTALS", "FAST", MoneyPieceKind.DollarBill, true, 70f, 10f, 7.2f, 7),
+        new(GameModeKind.PennySteps, PuzzleOperation.Add, "PENNY STEPS ADD", "SOFT START", "LEARN NEW MONEY TYPES ONE CLEAR STEP AT A TIME", "ADD", MoneyPieceKind.Nickel, false, 0f, 0f, 5f, 4),
+        new(GameModeKind.PennySteps, PuzzleOperation.Subtract, "PENNY STEPS CHANGE", "GIVE IT BACK", "MAKE CHANGE WITH JUST A FEW TENDER TYPES AT ONCE", "CHANGE", MoneyPieceKind.Dime, false, 0f, 0f, 5f, 4),
+        new(GameModeKind.CoinCombo, PuzzleOperation.Add, "COIN COMBO ADD", "MIX AND MATCH", "ADD A FRIENDLY MIX OF COINS AND BILLS WITHOUT BIG STACKS", "ADD", MoneyPieceKind.Quarter, false, 0f, 0f, 6f, 5),
+        new(GameModeKind.CoinCombo, PuzzleOperation.Subtract, "COIN COMBO CHANGE", "SHOP HELPER", "READ THE PRICE, SEE THE BILL, AND GIVE THE RIGHT CHANGE", "CHANGE", MoneyPieceKind.DollarBill, false, 0f, 0f, 6f, 5),
+        new(GameModeKind.QuickCount, PuzzleOperation.Add, "QUICK COUNT ADD", "FAST BUT FAIR", "BEAT THE CLOCK WITH SMALLER PILES AND BRIGHT TOTALS", "FAST", MoneyPieceKind.FiveDollarBill, true, 75f, 9f, 7f, 5),
+        new(GameModeKind.QuickCount, PuzzleOperation.Subtract, "QUICK COUNT CHANGE", "CHECKOUT RUSH", "MAKE CHANGE QUICKLY WITH REALISTIC BILLS AND COINS", "FAST", MoneyPieceKind.TwentyDollarBill, true, 80f, 9f, 7f, 5),
     ];
     private static readonly MoneyPieceDefinition[] PieceDefinitions =
     [
@@ -31,8 +57,15 @@ public partial class CountMeUpGame
         new(MoneyPieceKind.Nickel, "NICKEL", "NICKELS", "5C", 5, false, 0, "nickel"),
         new(MoneyPieceKind.Dime, "DIME", "DIMES", "10C", 10, false, 3, "dime"),
         new(MoneyPieceKind.Quarter, "QUARTER", "QUARTERS", "25C", 25, false, 2, "quarter"),
+        new(MoneyPieceKind.HalfDollar, "HALF DOLLAR", "HALF DOLLARS", "50C", 50, false, 5, "half-dollar"),
+        new(MoneyPieceKind.DollarCoin, "DOLLAR COIN", "DOLLAR COINS", "$1C", 100, false, 4, "dollar-coin"),
         new(MoneyPieceKind.DollarBill, "ONE DOLLAR", "ONE DOLLAR BILLS", "$1", 100, true, 4, "one-dollar"),
+        new(MoneyPieceKind.TwoDollarBill, "TWO DOLLARS", "TWO DOLLAR BILLS", "$2", 200, true, 0, "two-dollar"),
         new(MoneyPieceKind.FiveDollarBill, "FIVE DOLLARS", "FIVE DOLLAR BILLS", "$5", 500, true, 5, "five-dollar"),
+        new(MoneyPieceKind.TenDollarBill, "TEN DOLLARS", "TEN DOLLAR BILLS", "$10", 1000, true, 2, "ten-dollar"),
+        new(MoneyPieceKind.TwentyDollarBill, "TWENTY DOLLARS", "TWENTY DOLLAR BILLS", "$20", 2000, true, 1, "twenty-dollar"),
+        new(MoneyPieceKind.FiftyDollarBill, "FIFTY DOLLARS", "FIFTY DOLLAR BILLS", "$50", 5000, true, 3, "fifty-dollar"),
+        new(MoneyPieceKind.HundredDollarBill, "ONE HUNDRED DOLLARS", "ONE HUNDRED DOLLAR BILLS", "$100", 10000, true, 4, "hundred-dollar"),
     ];
     private static readonly GameTheme LightTheme = new(
         "LIGHT",
@@ -104,12 +137,12 @@ public partial class CountMeUpGame
         return PieceDefinitions[0];
     }
 
-    private static string FormatMoney(int cents)
+    private static string FormatMoney(long cents)
     {
-        return cents < 100 ? $"{cents}C" : $"${cents / 100f:0.00}";
+        return cents < 100 ? $"{cents}C" : $"${cents / 100m:0.00}";
     }
 
-    private static string FormatStepName(int cents)
+    private static string FormatStepName(long cents)
     {
         return cents switch
         {
@@ -117,6 +150,7 @@ public partial class CountMeUpGame
             5 => "FIVES",
             10 => "TENS",
             25 => "TWENTY FIVES",
+            50 => "FIFTIES",
             100 => "DOLLARS",
             _ => $"{cents}S",
         };
@@ -127,19 +161,19 @@ public partial class CountMeUpGame
         return $"{(int)MathF.Round(value * 100f)} PCT";
     }
 
-    private static int DetermineHintStep(System.Collections.Generic.IReadOnlyList<MoneyPieceKind> pieces)
+    private static long DetermineHintStep(System.Collections.Generic.IReadOnlyList<MoneyStackPlan> stacks)
     {
-        if (pieces.Count == 0)
+        if (stacks.Count == 0)
         {
             return 1;
         }
 
-        if (pieces.All(piece => piece == pieces[0]))
+        if (stacks.Count == 1)
         {
-            return GetDefinition(pieces[0]).ValueCents;
+            return GetDefinition(stacks[0].Kind).ValueCents;
         }
 
-        return pieces.Min(piece => GetDefinition(piece).ValueCents);
+        return stacks.Min(stack => GetDefinition(stack.Kind).ValueCents);
     }
 
     private static string ResolveAppVersion()

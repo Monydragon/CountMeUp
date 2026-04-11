@@ -8,6 +8,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>CountMeUp</RootNamespace>
     <AssemblyName>CountMeUp</AssemblyName>
+    <ApplicationIcon>CountMeUp.ico</ApplicationIcon>
     <OutputPath>bin\$(Platform)\$(Configuration)\</OutputPath>
     <DefineConstants>$(DefineConstants);WINDOWSDX</DefineConstants>
     <KniPlatform>Windows</KniPlatform>
@@ -30,6 +31,7 @@
 
   <ItemGroup>
     <Compile Include="Program.cs" />
+    <Content Include="CountMeUp.ico" />
     <None Include="app.manifest" />
   </ItemGroup>
 

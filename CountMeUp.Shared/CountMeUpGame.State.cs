@@ -35,6 +35,7 @@ public partial class CountMeUpGame : Game
     private Random _random = new();
     private SpriteBatch _spriteBatch;
     private Texture2D _pixel;
+    private Texture2D _logoTexture;
     private SoundEffect _pickUpSound;
     private SoundEffect _hintSound;
     private SoundEffect _matchSound;
@@ -46,7 +47,7 @@ public partial class CountMeUpGame : Game
     private Point _lastViewportSize;
     private PuzzlePlan _currentPuzzle;
     private int _selectedChoiceIndex;
-    private int _selectedMenuModeIndex = 1;
+    private int _selectedMenuModeIndex = -1;
     private int _selectedSettingsEntryIndex;
     private int _puzzleNumber = 1;
     private int _sessionSeed;
@@ -61,6 +62,7 @@ public partial class CountMeUpGame : Game
     private float _sceneTime;
     private float _masterVolume = 1f;
     private float _effectsVolume = 1f;
+    private float _visualIntensity = 1f;
     private ThemeMode _themeMode = ThemeMode.Light;
     private ScreenState _screenState = ScreenState.MainMenu;
     private SettingsRowKind _activeSlider = SettingsRowKind.None;
@@ -70,17 +72,23 @@ public partial class CountMeUpGame : Game
     private string _hintDialogTitle = string.Empty;
     private string _hintDialogMessage = string.Empty;
     private string _queuedScreenshotPath = string.Empty;
+    private string _saveFilePath;
     private bool _hintDialogVisible;
     private bool _settingsDialogVisible;
+    private bool _autoHintsEnabled = true;
     private bool _lowMotion = true;
     private bool _puzzleComplete;
     private bool _sessionEnded;
     private bool _audioEnabled = true;
+    private bool _hasSavedProgress;
     private bool _queuedScreenshotReady;
+    private SaveState _loadedSave;
+    private int _textScaleBias;
 
     private GameTheme CurrentTheme => _themeMode == ThemeMode.Light ? LightTheme : DarkTheme;
     private GameModeDefinition ActiveGameMode => GameModes[Math.Clamp(_activeGameModeIndex, 0, GameModes.Length - 1)];
     private GameModeDefinition SelectedMenuMode => GameModes[Math.Clamp(_selectedMenuModeIndex, 0, GameModes.Length - 1)];
+    private bool HasMenuSelection => _selectedMenuModeIndex >= 0 && _selectedMenuModeIndex < GameModes.Length;
 
     public CountMeUpGame(
         bool captureScreenshots = false,
@@ -96,6 +104,7 @@ public partial class CountMeUpGame : Game
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
         Window.Title = "Count Me Up";
+        Exiting += (_, _) => AutoSaveProgress();
         _graphics.PreferredBackBufferWidth = Math.Max(320, preferredWidth);
         _graphics.PreferredBackBufferHeight = Math.Max(320, preferredHeight);
         _graphics.SupportedOrientations =
@@ -129,6 +138,7 @@ public partial class CountMeUpGame : Game
         _pixel = GeneratedArt.CreateSolidPixel(GraphicsDevice);
         LoadMoneyTextures();
         LoadAudio();
+        TryLoadSave();
         OpenMainMenu();
 
         if (_captureScreenshots)
@@ -151,6 +161,7 @@ public partial class CountMeUpGame : Game
         }
 
         _moneyTextures.Clear();
+        _logoTexture?.Dispose();
         _pixel?.Dispose();
         _spriteBatch?.Dispose();
         base.UnloadContent();
@@ -200,14 +211,17 @@ public partial class CountMeUpGame : Game
         None,
         Theme,
         Motion,
+        AutoHints,
         AudioEnabled,
+        TextSize,
+        VisualIntensity,
         MasterVolume,
         EffectsVolume,
     }
 
     private readonly record struct PointerSnapshot(bool IsDown, Point Position, bool IsTouch);
     private readonly record struct GridLayoutResult(int Columns, Rectangle[] Bounds);
-    private readonly record struct GameModeDefinition(GameModeKind Kind, string Name, string Subtitle, string Description, string Badge, MoneyPieceKind PreviewPiece, bool UsesTimer, float StartTimeSeconds, float ClearTimeBonusSeconds, float HintDelaySeconds, int MaxPieces);
+    private readonly record struct GameModeDefinition(GameModeKind Kind, PuzzleOperation Operation, string Name, string Subtitle, string Description, string Badge, MoneyPieceKind PreviewPiece, bool UsesTimer, float StartTimeSeconds, float ClearTimeBonusSeconds, float HintDelaySeconds, int MaxPieces);
     private readonly record struct SettingsEntry(SettingsRowKind Kind, string Label, string Value);
     private readonly record struct PlatformCapabilities(string TargetLabel, bool SupportsWindowResize);
     private readonly record struct ThicknessInsets(int Left, int Top, int Right, int Bottom);
@@ -250,6 +264,7 @@ public partial class CountMeUpGame : Game
         Rectangle ChoicesArea,
         Rectangle FooterBounds,
         Rectangle MenuButton,
+        Rectangle AutoHintToggleButton,
         Rectangle HintButton,
         Rectangle MenuDetailBounds,
         Rectangle CompletionDialogBounds,
@@ -267,7 +282,8 @@ public partial class CountMeUpGame : Game
         int StatusScale,
         bool IsCompact,
         bool IsPortrait,
-        bool IsNarrowPhone);
+        bool IsNarrowPhone,
+        bool IsShortLandscape);
 
     private static PlatformCapabilities GetPlatformCapabilities()
     {

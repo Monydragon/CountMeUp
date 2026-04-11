@@ -16,14 +16,15 @@ public partial class CountMeUpGame
         }
 
         Directory.CreateDirectory(_screenshotDirectory);
-
-        if (_captureDarkMode)
-        {
-            _themeMode = ThemeMode.Dark;
-        }
+        ApplyCaptureThemePreference();
 
         _automaticScreenshotStage = -1;
         AdvanceAutomaticScreenshotStage();
+    }
+
+    private void ApplyCaptureThemePreference()
+    {
+        _themeMode = _captureDarkMode ? ThemeMode.Dark : ThemeMode.Light;
     }
 
     private void AdvanceAutomaticScreenshotStage()
@@ -52,29 +53,33 @@ public partial class CountMeUpGame
                 OpenMainMenu();
                 SetMenuSelection(1);
                 StartSelectedMode();
-                SetPuzzleForPreview(2, MoneyPieceKind.Penny, MoneyPieceKind.Nickel, MoneyPieceKind.Dime, MoneyPieceKind.Quarter);
+                SetPuzzleForPreview(2, PuzzleOperation.Add, 0, MoneyPieceKind.Penny, MoneyPieceKind.Nickel, MoneyPieceKind.Dime, MoneyPieceKind.Quarter);
                 QueueScreenshotCapture(Path.Combine(_screenshotDirectory, "03-gameplay-coins.png"));
                 break;
             case 3:
-                SetPuzzleForPreview(7, MoneyPieceKind.DollarBill, MoneyPieceKind.DollarBill, MoneyPieceKind.Quarter, MoneyPieceKind.Nickel);
+                SetPuzzleForPreview(7, PuzzleOperation.Add, 0, MoneyPieceKind.TenDollarBill, MoneyPieceKind.FiveDollarBill, MoneyPieceKind.Quarter, MoneyPieceKind.Nickel);
                 QueueScreenshotCapture(Path.Combine(_screenshotDirectory, "04-gameplay-bills.png"));
                 break;
             case 4:
-                SetPuzzleForPreview(4, MoneyPieceKind.Quarter, MoneyPieceKind.Dime, MoneyPieceKind.Nickel);
-                RequestManualHint();
-                QueueScreenshotCapture(Path.Combine(_screenshotDirectory, "05-hint-dialog.png"));
+                SetPuzzleForPreview(5, PuzzleOperation.Subtract, 2000, MoneyPieceKind.DollarBill, MoneyPieceKind.Quarter, MoneyPieceKind.Dime, MoneyPieceKind.Nickel);
+                QueueScreenshotCapture(Path.Combine(_screenshotDirectory, "05-gameplay-change.png"));
                 break;
             case 5:
-                SetPuzzleForPreview(8, MoneyPieceKind.DollarBill, MoneyPieceKind.Quarter, MoneyPieceKind.Dime);
-                CompletePuzzleForScreenshot();
-                QueueScreenshotCapture(Path.Combine(_screenshotDirectory, "06-level-clear.png"));
+                SetPuzzleForPreview(4, PuzzleOperation.Add, 0, MoneyPieceKind.Quarter, MoneyPieceKind.Dime, MoneyPieceKind.Nickel);
+                RequestManualHint();
+                QueueScreenshotCapture(Path.Combine(_screenshotDirectory, "06-hint-dialog.png"));
                 break;
             case 6:
+                SetPuzzleForPreview(8, PuzzleOperation.Add, 0, MoneyPieceKind.DollarBill, MoneyPieceKind.Quarter, MoneyPieceKind.Dime);
+                CompletePuzzleForScreenshot();
+                QueueScreenshotCapture(Path.Combine(_screenshotDirectory, "07-level-clear.png"));
+                break;
+            case 7:
                 OpenMainMenu();
-                SetMenuSelection(2);
+                SetMenuSelection(5);
                 StartSelectedMode();
                 EndTimedSession();
-                QueueScreenshotCapture(Path.Combine(_screenshotDirectory, "07-time-up.png"));
+                QueueScreenshotCapture(Path.Combine(_screenshotDirectory, "08-time-up.png"));
                 break;
             default:
                 Exit();
@@ -82,19 +87,31 @@ public partial class CountMeUpGame
         }
     }
 
-    private void SetPuzzleForPreview(int puzzleNumber, params MoneyPieceKind[] pieces)
+    private void SetPuzzleForPreview(int puzzleNumber, PuzzleOperation operation, long givenAmountCents, params MoneyPieceKind[] pieces)
     {
-        var correctAmount = pieces.Sum(piece => GetDefinition(piece).ValueCents);
-        var choices = BuildChoices(correctAmount, pieces);
+        var stacks = pieces
+            .GroupBy(piece => piece)
+            .OrderByDescending(group => GetDefinition(group.Key).ValueCents)
+            .Select(group => new MoneyStackPlan(group.Key, group.LongCount()))
+            .ToArray();
+        var correctAmount = CalculateTotalCents(stacks);
+        var choices = BuildChoices(correctAmount, stacks, operation);
+        var priceAmount = operation == PuzzleOperation.Subtract
+            ? Math.Max(1L, givenAmountCents - correctAmount)
+            : 0L;
 
         _currentPuzzle = new PuzzlePlan(
             puzzleNumber,
-            pieces,
+            operation,
+            stacks,
             choices,
             correctAmount,
-            BuildLessonTitle(pieces, puzzleNumber),
-            BuildLessonBody(pieces, puzzleNumber),
-            BuildHintMessage(pieces, correctAmount));
+            givenAmountCents,
+            priceAmount,
+            BuildLessonTitle(operation, stacks, puzzleNumber, givenAmountCents, priceAmount),
+            BuildLessonBody(operation, stacks, puzzleNumber, givenAmountCents, priceAmount),
+            BuildHintMessage(operation, stacks, correctAmount, givenAmountCents, priceAmount),
+            operation == PuzzleOperation.Subtract ? "WHICH CHANGE?" : "WHICH TOTAL?");
 
         _puzzleNumber = puzzleNumber;
         _screenState = ScreenState.Gameplay;
@@ -111,9 +128,9 @@ public partial class CountMeUpGame
         CloseHintDialog();
         CloseSettingsDialog();
 
-        foreach (var piece in pieces)
+        foreach (var stack in stacks)
         {
-            _targetPieces.Add(new MoneyPieceSprite(piece));
+            _targetPieces.Add(new MoneyPieceSprite(stack.Kind, stack.Count));
         }
 
         foreach (var choice in choices)

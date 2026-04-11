@@ -9,6 +9,7 @@ namespace CountMeUp;
 
 [Activity(
     Label = "Count Me Up",
+    Icon = "@mipmap/ic_launcher",
     MainLauncher = true,
     AlwaysRetainTaskState = true,
     LaunchMode = LaunchMode.SingleInstance,
