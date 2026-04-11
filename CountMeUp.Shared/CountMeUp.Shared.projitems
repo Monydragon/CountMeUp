@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects>$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>6E3BA8C4-A93B-44FA-A94A-95E7A42F1E01</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>CountMeUp</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)GameModels.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)GeneratedArt.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)GeneratedAudio.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PixelTextRenderer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CountMeUpGame.Capture.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CountMeUpGame.Content.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CountMeUpGame.Drawing.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CountMeUpGame.Gameplay.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CountMeUpGame.Layout.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CountMeUpGame.State.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CountMeUpGame.Theme.cs" />
+  </ItemGroup>
+</Project>

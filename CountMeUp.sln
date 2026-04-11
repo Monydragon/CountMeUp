@@ -1,0 +1,62 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.3.11520.95 d18.3
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "CountMeUp.Shared", "CountMeUp.Shared\CountMeUp.Shared.shproj", "{6E3BA8C4-A93B-44FA-A94A-95E7A42F1E01}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "CountMeUp.Platforms", "CountMeUp.Platforms", "{167B23E4-5A64-4A77-86A4-C7A573F50C23}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CountMeUp.WinForms.DX11", "CountMeUp.WinForms.DX11\CountMeUp.WinForms.DX11.csproj", "{5C9CB201-9B1B-420E-8F72-34F0F4D085D1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CountMeUp.SDL2.GL", "CountMeUp.SDL2.GL\CountMeUp.SDL2.GL.csproj", "{E51A5D18-B6D8-4910-BFCA-F5C9398CDA4A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CountMeUp.Blazor.GL", "CountMeUp.Blazor.GL\CountMeUp.Blazor.GL.csproj", "{D3BE0A95-87E7-449B-80D4-6D6B6A0EB469}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CountMeUp.Android.GL", "CountMeUp.Android.GL\CountMeUp.Android.GL.csproj", "{D289D0CF-37BB-44D6-96C6-4947A6AC8DA7}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E51A5D18-B6D8-4910-BFCA-F5C9398CDA4A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E51A5D18-B6D8-4910-BFCA-F5C9398CDA4A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E51A5D18-B6D8-4910-BFCA-F5C9398CDA4A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E51A5D18-B6D8-4910-BFCA-F5C9398CDA4A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5C9CB201-9B1B-420E-8F72-34F0F4D085D1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5C9CB201-9B1B-420E-8F72-34F0F4D085D1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5C9CB201-9B1B-420E-8F72-34F0F4D085D1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5C9CB201-9B1B-420E-8F72-34F0F4D085D1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D3BE0A95-87E7-449B-80D4-6D6B6A0EB469}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D3BE0A95-87E7-449B-80D4-6D6B6A0EB469}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D3BE0A95-87E7-449B-80D4-6D6B6A0EB469}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D3BE0A95-87E7-449B-80D4-6D6B6A0EB469}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D289D0CF-37BB-44D6-96C6-4947A6AC8DA7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D289D0CF-37BB-44D6-96C6-4947A6AC8DA7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D289D0CF-37BB-44D6-96C6-4947A6AC8DA7}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{D289D0CF-37BB-44D6-96C6-4947A6AC8DA7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D289D0CF-37BB-44D6-96C6-4947A6AC8DA7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D289D0CF-37BB-44D6-96C6-4947A6AC8DA7}.Release|Any CPU.Deploy.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{5C9CB201-9B1B-420E-8F72-34F0F4D085D1} = {167B23E4-5A64-4A77-86A4-C7A573F50C23}
+		{E51A5D18-B6D8-4910-BFCA-F5C9398CDA4A} = {167B23E4-5A64-4A77-86A4-C7A573F50C23}
+		{D3BE0A95-87E7-449B-80D4-6D6B6A0EB469} = {167B23E4-5A64-4A77-86A4-C7A573F50C23}
+		{D289D0CF-37BB-44D6-96C6-4947A6AC8DA7} = {167B23E4-5A64-4A77-86A4-C7A573F50C23}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {9F7250F8-6154-44A2-BEEA-91D25FDAB3F2}
+	EndGlobalSection
+	GlobalSection(SharedMSBuildProjectFiles) = preSolution
+		CountMeUp.Shared\CountMeUp.Shared.projitems*{6e3ba8c4-a93b-44fa-a94a-95e7a42f1e01}*SharedItemsImports = 13
+		CountMeUp.Shared\CountMeUp.Shared.projitems*{5c9cb201-9b1b-420e-8f72-34f0f4d085d1}*SharedItemsImports = 5
+		CountMeUp.Shared\CountMeUp.Shared.projitems*{d289d0cf-37bb-44d6-96c6-4947a6ac8da7}*SharedItemsImports = 5
+		CountMeUp.Shared\CountMeUp.Shared.projitems*{d3be0a95-87e7-449b-80d4-6d6b6a0eb469}*SharedItemsImports = 5
+		CountMeUp.Shared\CountMeUp.Shared.projitems*{e51a5d18-b6d8-4910-bfca-f5c9398cda4a}*SharedItemsImports = 5
+	EndGlobalSection
+EndGlobal

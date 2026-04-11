@@ -1,0 +1,16 @@
+@page "/"
+@page "/index.html"
+@inject IJSRuntime JsRuntime
+
+<PageTitle>Count Me Up</PageTitle>
+
+<div id="canvasHolder" class="game-shell">
+    <canvas id="theCanvas" class="game-canvas"></canvas>
+</div>
+
+<div id="rotatePrompt" class="rotate-prompt" aria-live="polite" aria-hidden="true">
+    <div class="rotate-prompt__panel">
+        <div class="rotate-prompt__title">Rotate To Landscape</div>
+        <div class="rotate-prompt__body">Count Me Up plays best in landscape on phones so the cards stay large and the counting steps stay easy to follow.</div>
+    </div>
+</div>

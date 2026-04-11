@@ -1,0 +1,42 @@
+#----------------------------- Global Properties ----------------------------#
+
+/outputDir:bin/$(Platform)
+/intermediateDir:obj/$(Platform)
+/config:
+/profile:Reach
+/compress:False
+
+#-------------------------------- References --------------------------------#
+
+
+#---------------------------------- Content ---------------------------------#
+
+#begin Textures/Currency/penny.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Textures/Currency/penny.png
+
+#begin Textures/Currency/nickel.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Textures/Currency/nickel.png
+
+#begin Textures/Currency/dime.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Textures/Currency/dime.png
+
+#begin Textures/Currency/quarter.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Textures/Currency/quarter.png
+
+#begin Textures/Currency/one-dollar.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Textures/Currency/one-dollar.png
+
+#begin Textures/Currency/five-dollar.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Textures/Currency/five-dollar.png
