@@ -116,30 +116,56 @@ public partial class CountMeUpGame
         var buttonAnchor = _layout.IsPortrait
             ? _layout.MenuDetailBounds.X + 18
             : _layout.MenuDetailBounds.Right - Math.Max(continueButton.Width, newGameButton.Width) - 18;
-        var bodyMaxWidth = Math.Max(220, buttonAnchor - _layout.MenuDetailBounds.X - 34);
-        var wrappedBody = WrapText(menuBody, 1, bodyMaxWidth);
+        var bodyMaxWidth = _layout.IsPortrait
+            ? _layout.MenuDetailBounds.Width - 36
+            : Math.Max(220, buttonAnchor - _layout.MenuDetailBounds.X - 34);
         var modeType = HasMenuSelection
             ? SelectedMenuMode.Operation == PuzzleOperation.Subtract
                 ? "CHANGE-MAKING MODE"
                 : "ADDING MODE"
             : "PICK A MODE TO SEE THE MONEY TYPE";
-        DrawText(menuTitle, new Vector2(_layout.MenuDetailBounds.X + 18, _layout.MenuDetailBounds.Y + 18), theme.TextPrimary, _layout.IsCompact ? 2 : 3);
-        DrawText(menuIntro, new Vector2(_layout.MenuDetailBounds.X + 18, _layout.MenuDetailBounds.Y + 48), theme.TextMuted, 1);
-        DrawText(modeType, new Vector2(_layout.MenuDetailBounds.X + 18, _layout.MenuDetailBounds.Y + 62), theme.TextPrimary, 1);
-        DrawText(wrappedBody, new Vector2(_layout.MenuDetailBounds.X + 18, _layout.MenuDetailBounds.Y + 78), theme.TextSecondary, 1);
 
-        var galleryBounds = _layout.IsPortrait
-            ? new Rectangle(
-                _layout.MenuDetailBounds.X + 14,
-                _layout.MenuDetailBounds.Bottom - (_layout.IsCompact ? 84 : 94),
-                _layout.MenuDetailBounds.Width - 28,
-                _layout.IsCompact ? 34 : 40)
-            : new Rectangle(
+        if (_layout.IsPortrait)
+        {
+            var detailInner = new Rectangle(
+                _layout.MenuDetailBounds.X + 18,
+                _layout.MenuDetailBounds.Y + 18,
+                _layout.MenuDetailBounds.Width - 36,
+                _layout.MenuDetailBounds.Height - 36);
+            var titleScale = _layout.IsCompact ? 2 : 3;
+            var titleHeight = (int)_text.MeasureText(menuTitle, titleScale).Y;
+            var titlePosition = new Vector2(detailInner.X, detailInner.Y);
+            DrawText(menuTitle, titlePosition, theme.TextPrimary, titleScale);
+
+            var introY = detailInner.Y + titleHeight + 8;
+            DrawText(menuIntro, new Vector2(detailInner.X, introY), theme.TextMuted, 1);
+            var modeTypeY = introY + 14;
+            DrawText(modeType, new Vector2(detailInner.X, modeTypeY), theme.TextPrimary, 1);
+
+            var buttonsTop = detailInner.Bottom - (continueButton.Height * (_hasSavedProgress ? 2 : 1)) - (_hasSavedProgress ? 8 : 0);
+            var galleryHeight = _layout.IsCompact ? 20 : 24;
+            var galleryBounds = new Rectangle(detailInner.X, buttonsTop - galleryHeight - 10, detailInner.Width, galleryHeight);
+            var bodyTop = modeTypeY + 14;
+            var bodyBounds = new Rectangle(detailInner.X, bodyTop, detailInner.Width, Math.Max(10, galleryBounds.Y - bodyTop - 8));
+            var wrappedBody = WrapTextToBounds(menuBody, 1, bodyBounds.Width, bodyBounds.Height);
+            DrawText(wrappedBody, new Vector2(bodyBounds.X, bodyBounds.Y), theme.TextSecondary, 1);
+            DrawModeMoneyGallery(galleryBounds, HasMenuSelection ? SelectedMenuMode : null);
+        }
+        else
+        {
+            var wrappedBody = WrapText(menuBody, 1, bodyMaxWidth);
+            DrawText(menuTitle, new Vector2(_layout.MenuDetailBounds.X + 18, _layout.MenuDetailBounds.Y + 18), theme.TextPrimary, _layout.IsCompact ? 2 : 3);
+            DrawText(menuIntro, new Vector2(_layout.MenuDetailBounds.X + 18, _layout.MenuDetailBounds.Y + 48), theme.TextMuted, 1);
+            DrawText(modeType, new Vector2(_layout.MenuDetailBounds.X + 18, _layout.MenuDetailBounds.Y + 62), theme.TextPrimary, 1);
+            DrawText(wrappedBody, new Vector2(_layout.MenuDetailBounds.X + 18, _layout.MenuDetailBounds.Y + 78), theme.TextSecondary, 1);
+
+            var galleryBounds = new Rectangle(
                 _layout.MenuDetailBounds.X + 14,
                 _layout.MenuDetailBounds.Bottom - (_layout.IsCompact ? 56 : 62),
                 Math.Max(180, buttonAnchor - _layout.MenuDetailBounds.X - 32),
                 _layout.IsCompact ? 38 : 42);
-        DrawModeMoneyGallery(galleryBounds, HasMenuSelection ? SelectedMenuMode : null);
+            DrawModeMoneyGallery(galleryBounds, HasMenuSelection ? SelectedMenuMode : null);
+        }
 
         if (_hasSavedProgress)
         {
@@ -183,15 +209,26 @@ public partial class CountMeUpGame
 
         if (_layout.IsPortrait)
         {
-            var preview = new Rectangle(bounds.X + 12, bounds.Y + 16, 56, 56);
+            var previewSize = _layout.IsNarrowPhone ? 42 : 48;
+            var preview = new Rectangle(bounds.X + 12, bounds.Y + 16, previewSize, previewSize);
             DrawModePreview(preview, mode.PreviewPiece, selected);
-            DrawText(mode.Name, new Vector2(bounds.X + 80, bounds.Y + 18), theme.TextPrimary, 1);
-            DrawText(mode.Subtitle, new Vector2(bounds.X + 80, bounds.Y + 38), theme.TextMuted, 1);
-            if (_layout.SafeBounds.Width > 360)
+            var contentLeft = preview.Right + 10;
+            var contentRight = badge.X - 8;
+            var contentWidth = Math.Max(68, contentRight - contentLeft);
+            var titleY = bounds.Y + 18;
+            DrawText(FitTextWithEllipsis(mode.Name, 1, contentWidth), new Vector2(contentLeft, titleY), theme.TextPrimary, 1);
+            var subtitleY = titleY + 14;
+            DrawText(FitTextWithEllipsis(mode.Subtitle, 1, contentWidth), new Vector2(contentLeft, subtitleY), theme.TextMuted, 1);
+
+            var statusBounds = new Rectangle(bounds.X + 12, bounds.Bottom - 22, bounds.Width - 24, 12);
+            var descriptionBounds = new Rectangle(contentLeft, subtitleY + 14, contentWidth, Math.Max(10, statusBounds.Y - (subtitleY + 18)));
+            var wrappedDescription = WrapTextToBounds(mode.Description, 1, descriptionBounds.Width, descriptionBounds.Height);
+            if (!string.IsNullOrEmpty(wrappedDescription))
             {
-                DrawText(WrapText(mode.Description, 1, bounds.Width - 96), new Vector2(bounds.X + 80, bounds.Y + 56), theme.TextSecondary, 1);
+                DrawText(wrappedDescription, new Vector2(descriptionBounds.X, descriptionBounds.Y), theme.TextSecondary, 1);
             }
-            DrawText(selected ? "SELECTED" : "TAP TO SELECT", new Vector2(bounds.X + 80, bounds.Bottom - 20), theme.TextMuted, 1);
+
+            DrawCenteredText(selected ? "SELECTED" : "TAP TO SELECT", statusBounds, theme.TextMuted, 1);
             return;
         }
 

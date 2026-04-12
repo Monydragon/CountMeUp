@@ -59,3 +59,15 @@ make sure all bills and currency has images available and make sure to use them,
 
 [prompt 19]
 Add missing art for bills and coins they are using placeholders let's make sure all real bill and coin images are being used
+
+[prompt 20]
+I want the text to be scaled better its too small by default to read the paid with make the text adjust
+
+[prompt 21]
+For publishing android I need to have a proper release build signed .aab file for google play ready let's get that setup and working and also I want to make sure this is setup on the other project Shape Me Up
+
+[prompt 22]
+I want to run publish-release with signing version 0.6.2
+
+[prompt 23]
+I want you to look at the UI and UX as a professional designer. There is too much white/blank space, text inconsistencies, overlap issues this should look crisp and full the app text should be scalable and readable more, Let's make it so that sizing and scale are all set correctly the image circles the problem areas 
